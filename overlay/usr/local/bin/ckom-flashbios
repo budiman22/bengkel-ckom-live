@@ -23,7 +23,15 @@ case "$c" in
     read -p "Ketik TULIS untuk lanjut: " k
     if [ "$k" = TULIS ]; then
       read -p "Path file BIOS yang akan ditulis: " f
-      sudo flashrom -p ch341a_spi -w "$f"
+      if [ ! -f "$f" ]; then echo "File tidak ditemukan, batal."; 
+      else
+        echo "Ukuran file: $(stat -c%s "$f") byte"; sha256sum "$f"
+        echo "Cocokkan ukuran dengan kapasitas chip dan SHA256 dengan sumbernya."
+        read -p "Ketik COCOK bila ukuran/hash/board sudah diverifikasi: " v
+        if [ "$v" = COCOK ]; then
+          sudo flashrom -p ch341a_spi -w "$f" && sudo flashrom -p ch341a_spi -v "$f" && echo "Verifikasi isi chip: COCOK"
+        else echo "Dibatalkan."; fi
+      fi
     else echo "Dibatalkan."; fi;;
  *) echo "Keluar.";;
 esac

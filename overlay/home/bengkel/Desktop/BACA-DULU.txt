@@ -61,8 +61,11 @@ PERINGATAN
   yang salah bisa membuat motherboard mati total.
 - Sesi live tidak persisten: salin laporan ke disk/flashdisk lain sebelum
   shutdown.
-- User lokal autologin + sudo tanpa password: jangan tinggalkan laptop
-  pelanggan terboot dari flashdisk ini tanpa pengawasan di jaringan asing.
+- PERINGATAN KEAMANAN: autologin + sudo tanpa password + password cadangan
+  umum berarti siapa pun yang memegang laptop terboot ISO ini menjadi root.
+  Jangan tinggalkan tanpa pengawasan, jangan sambungkan ke jaringan asing,
+  dan cabut flashdisk sesudah selesai. SSH tidak bisa dimasuki dengan
+  password itu (hanya kunci milikmu), tapi akses fisik = akses penuh.
 - WiFi: firmware umum disertakan (MediaTek, Intel, Realtek, Atheros,
   Broadcom); chip sangat baru/aneh mungkin tetap butuh kabel LAN.
 

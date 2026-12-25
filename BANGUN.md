@@ -38,6 +38,21 @@ dibuat sekali per boot (`ckom-ssh-hostkeys.service`), **tidak ada
 authorized_keys bawaan** — pengguna menambahkan kuncinya sendiri dengan
 `ckom-tambah-kunci-ssh`.
 
+WAJIB sebelum squashfs (kalau tidak, semua pengunduh berbagi identitas sama):
+hapus kunci host SSH dan machine-id dari chroot, lalu aktifkan layanan ssh:
+
+```
+rm -f chroot/etc/ssh/ssh_host_*_key chroot/etc/ssh/ssh_host_*_key.pub
+echo uninitialized > chroot/etc/machine-id
+ln -sf /etc/machine-id chroot/var/lib/dbus/machine-id
+chroot chroot systemctl enable ssh
+rm -f chroot/home/bengkel/.ssh/authorized_keys
+```
+
+`ssh-keygen -A` tidak mengganti kunci yang sudah ada, jadi penghapusan di
+atas tidak boleh dilewati. Normalkan izin repo/overlay: direktori 755,
+berkas 644, skrip `ckom-*` 755.
+
 ## 3. Squashfs dan ISO hybrid
 
 ```

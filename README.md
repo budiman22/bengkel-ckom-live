@@ -7,10 +7,11 @@ mikrofon, kamera — semua diakhiri kotak **KESIMPULAN** bahasa manusia
 (hijau/kuning/merah), bukan cuma angka mentah.
 
 Basis: Debian 13 (Trixie) + live-boot, kernel 6.12, Xfce, user `bengkel`
-autologin. Semua alat di dalamnya perangkat lunak bebas resmi Debian
-(GParted, testdisk, ddrescue, flashrom, chntpw, dislocker, adb/fastboot,
-picocom, memtester, stress-ng, inxi, lshw, dan lain-lain). Tidak ada
-program bajakan.
+autologin. Alat di dalamnya dari repositori resmi Debian (GParted, testdisk, ddrescue,
+flashrom, chntpw, dislocker, adb/fastboot, picocom, memtester, stress-ng,
+inxi, lshw, dan lain-lain), umumnya perangkat lunak bebas. Pengecualian:
+firmware WiFi/chip dari bagian non-free resmi Debian (biner dari pabrikan,
+perlu agar WiFi laptop pelanggan jalan). Tidak ada program bajakan.
 
 ## Unduh dan burn
 
@@ -47,11 +48,16 @@ lalu tempel kunci **publik** SSH milikmu. Sesudah itu:
 ## Peringatan
 
 - Flash BIOS dan Reset Password Windows **mengubah** perangkat pelanggan:
-  wajib izin pemilik dan cadangan dulu.
+  wajib izin pemilik dan cadangan dulu. Flash BIOS: verifikasi ukuran file
+  = kapasitas chip, cocokkan SHA256 dengan sumbernya, dan verifikasi isi
+  chip sesudah menulis (menu Tulis memandu ini).
 - GParted/testdisk/ddrescue bisa mengubah data; periksa disk tujuan dua kali.
 - Sesi live tidak persisten: salin laporan ke disk lain sebelum shutdown.
-- Autologin + sudo tanpa kata sandi: jangan tinggalkan laptop terboot ISO
-  ini tanpa pengawasan di jaringan asing.
+- **Peringatan keamanan:** autologin + sudo tanpa kata sandi + kata sandi
+  cadangan umum berarti siapa pun yang memegang laptop terboot ISO ini
+  menjadi root. Jangan tinggalkan tanpa pengawasan, jangan sambungkan ke
+  jaringan asing, cabut flashdisk sesudah selesai. SSH tidak bisa dimasuki
+  dengan kata sandi itu, tapi akses fisik = akses penuh.
 - amd64 saja, RAM disarankan ≥ 2 GB untuk GUI.
 
 ## Isi repo
@@ -60,6 +66,8 @@ lalu tempel kunci **publik** SSH milikmu. Sesudah itu:
   tema, konfigurasi) yang ditimpakan ke sistem Debian saat build.
 - `BANGUN.md` — resep membangun ISO-nya sendiri dari Debian.
 
-Dibuat di Bengkel C Komputer, Semarang. Ilmu milik semesta — silakan pakai,
+Dibuat di Bengkel C Komputer. Ilmu milik semesta — silakan pakai,
 pelajari, dan bagikan. Komponen Debian dan program di dalamnya tunduk pada
 lisensi masing-masing (umumnya GPL dan sejenisnya).
+
+Lisensi skrip/ikon/wallpaper buatan sendiri: MIT (lihat `LICENSE`).

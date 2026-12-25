@@ -83,7 +83,15 @@ while true; do
   if [ -n "$aman" ] && [ "$aman" != "--" ]; then
     sandi=$(zenity --password --title="$judul" \
       --text="Kata sandi WiFi \"$pilihan\":") || continue
-    hasil=$(nmcli device wifi connect "$pilihan" password "$sandi" ifname "$DEV" 2>&1)
+    # Kata sandi ditulis ke keyfile NetworkManager (izin 600), BUKAN argumen
+    # nmcli, supaya tidak tampak di daftar proses (ps).
+    uuid=$(cat /proc/sys/kernel/random/uuid)
+    kf=$(mktemp)
+    printf '[connection]\nid=ckom-wifi\nuuid=%s\ntype=wifi\ninterface-name=%s\n\n[wifi]\nssid=%s\nmode=infrastructure\n\n[wifi-security]\nkey-mgmt=wpa-psk\npsk=%s\n\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n' "$uuid" "$DEV" "$pilihan" "$sandi" > "$kf"
+    sudo install -m 600 "$kf" /etc/NetworkManager/system-connections/ckom-wifi.nmconnection
+    rm -f "$kf"; unset sandi
+    sudo nmcli connection reload >/dev/null 2>&1
+    hasil=$(nmcli connection up ckom-wifi ifname "$DEV" 2>&1)
   else
     hasil=$(nmcli device wifi connect "$pilihan" ifname "$DEV" 2>&1)
   fi
