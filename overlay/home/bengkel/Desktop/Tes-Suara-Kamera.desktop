@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tes Speaker Mic Kamera
+Comment=Tes bunyi, rekam mic, kamera
+Exec=xfce4-terminal -e "ckom-avtest"
+Icon=/usr/share/icons/bengkel-ckom/tes-speaker-mic-kamera.png
+Terminal=false
+Categories=System;

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Info SSH dan IP
+Exec=xfce4-terminal -e "ckom-ssh-info"
+Icon=/usr/share/icons/bengkel-ckom/info-ssh.png
+Terminal=false
+Categories=System;

@@ -1,0 +1,23 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== CEK RAM (cepat, dari dalam sistem) ==="
+echo "Untuk cek RAM paling teliti, restart dan pilih menu"
+echo "'Cek RAM (Memtest86+)' di menu boot awal."
+echo
+free -h; echo
+sudo dmidecode -t memory 2>/dev/null | grep -E 'Size:|Type:|Speed:|Manufacturer:|Part Number:|Locator:'
+echo
+read -p "Jalankan uji memtester 256M satu putaran? (y/N) " a
+if [ "$a" = y ] || [ "$a" = Y ]; then
+  OUT=$(sudo memtester 256M 1 2>&1); echo "$OUT"
+  if echo "$OUT" | grep -qi FAILURE; then
+    V="BURUK|RAM: GAGAL uji, ada error ditemukan. Keping RAM rusak/bermasalah; ganti keping atau uji satu-satu lewat Memtest86+."
+  else
+    V="BAIK|RAM: lulus uji memtester 256M tanpa error. (RAM tidak punya persen kesehatan; ini hasil uji nyata.)"
+  fi
+else
+  V="$(ckom_verdict_ram_info)"
+fi
+ckom_kesimpulan "$V"
+read -p "Enter untuk tutup..."

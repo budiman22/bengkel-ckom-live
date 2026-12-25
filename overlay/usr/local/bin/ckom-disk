@@ -1,0 +1,7 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear; lsblk -o NAME,MODEL,SIZE,TYPE,FSTYPE,MOUNTPOINTS; echo
+for d in $(lsblk -dno NAME,TYPE | awk '$2=="disk"{print $1}'); do echo "===== /dev/$d ====="; sudo smartctl -H -A /dev/$d 2>&1 | head -60; echo; done
+mapfile -t V < <(ckom_verdict_semua_disk)
+ckom_kesimpulan "${V[@]}"
+read -p "Enter untuk tutup..."

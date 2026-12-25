@@ -1,0 +1,16 @@
+#!/bin/bash
+# Tambahkan kunci publik SSH milikmu ke user bengkel (sesi live ini saja).
+set -e
+mkdir -p "$HOME/.ssh"; chmod 700 "$HOME/.ssh"
+echo "Tempel kunci PUBLIK SSH kamu (satu baris, diawali ssh-ed25519 atau ssh-rsa), lalu Enter:"
+read -r KUNCI
+TMP=$(mktemp); echo "$KUNCI" > "$TMP"
+if ! ssh-keygen -l -f "$TMP" >/dev/null 2>&1; then
+  echo "Kunci tidak valid, tidak disimpan."; rm -f "$TMP"; exit 1
+fi
+ssh-keygen -l -f "$TMP"
+touch "$HOME/.ssh/authorized_keys"; chmod 600 "$HOME/.ssh/authorized_keys"
+grep -qxF "$KUNCI" "$HOME/.ssh/authorized_keys" || echo "$KUNCI" >> "$HOME/.ssh/authorized_keys"
+rm -f "$TMP"
+echo "Berhasil. Sekarang dari komputer lain: ssh bengkel@<IP laptop ini>"
+ip -brief address | grep -v '^lo'

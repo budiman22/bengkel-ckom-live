@@ -1,0 +1,25 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== CEK CHARGER ==="
+echo
+echo "Sumber daya yang terdeteksi:"
+ada=0
+for ps in /sys/class/power_supply/*; do
+  [ -r "$ps/type" ] || continue
+  ada=1
+  echo "- $(basename "$ps"): $(cat "$ps/type" 2>/dev/null)"
+  [ -r "$ps/online" ] && echo "    adaptor masuk: $(cat "$ps/online" 2>/dev/null | sed 's/^1$/ya/;s/^0$/tidak/')"
+  [ -r "$ps/status" ] && echo "    status baterai: $(cat "$ps/status" 2>/dev/null)"
+  [ -r "$ps/capacity" ] && echo "    isi baterai: $(cat "$ps/capacity" 2>/dev/null)%"
+  [ -r "$ps/voltage_now" ] && awk '{printf "    tegangan: %.2f V\n", $1/1000000}' "$ps/voltage_now"
+  [ -r "$ps/current_now" ] && awk '{printf "    arus: %.3f A\n", $1/1000000}' "$ps/current_now"
+  [ -r "$ps/power_now" ] && awk '{printf "    daya: %.1f W\n", $1/1000000}' "$ps/power_now"
+done
+[ "$ada" = 0 ] && echo "(tidak ada adaptor/baterai terdeteksi — PC desktop atau mesin virtual)"
+echo
+echo "Catatan: watt pada label adaptor tidak dilaporkan laptop, jadi vonis"
+echo "di bawah dari perilaku ngecasnya (masuk/tidak, arus, kecepatan naik),"
+echo "bukan dari label adaptor."
+ckom_kesimpulan "$(ckom_verdict_charger)" "$(ckom_verdict_baterai)"
+read -p "Enter untuk tutup..."

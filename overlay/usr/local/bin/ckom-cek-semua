@@ -1,0 +1,83 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== CEK SEMUA KONDISI — BENGKEL C-KOM ==="
+echo "Memeriksa satu per satu, tunggu sebentar..."
+echo
+
+MODEL=$(cat /sys/devices/virtual/dmi/id/product_name 2>/dev/null)
+VENDOR=$(cat /sys/devices/virtual/dmi/id/sys_vendor 2>/dev/null)
+CPU=$(lscpu 2>/dev/null | awk -F: '/Model name/{sub(/^ +/,"",$2); print $2; exit}')
+echo "Perangkat : ${VENDOR} ${MODEL}"
+echo "CPU       : ${CPU}"
+echo
+
+# RAM: uji cepat memtester 128M 1 putaran, hasil jujur lulus/gagal
+echo "Uji RAM cepat (memtester 128M, satu putaran)..."
+RAM_OUT=$(sudo timeout 240 memtester 128M 1 2>&1)
+RAM_RC=$?
+if echo "$RAM_OUT" | grep -qi "FAILURE"; then
+  V_RAM="BURUK|RAM: GAGAL uji cepat, ada error ditemukan. Keping RAM rusak/bermasalah; uji teliti lewat Memtest86+ di menu boot."
+elif [ "$RAM_RC" = 0 ]; then
+  V_RAM="BAIK|RAM: lulus uji cepat 128M tanpa error. (Uji teliti tetap Memtest86+ di menu boot.)"
+else
+  V_RAM="INFO|RAM: uji cepat tidak selesai dijalankan di perangkat ini; buktikan lewat Memtest86+ di menu boot."
+fi
+
+V_SUHU=$(ckom_verdict_suhu)
+V_BAT=$(ckom_verdict_baterai)
+V_CHG=$(ckom_verdict_charger)
+V_CMOS=$(ckom_verdict_cmos)
+V_WIFI=$(ckom_verdict_wifi)
+V_NET=$(ckom_verdict_jaringan)
+V_USB=$(ckom_verdict_usb)
+mapfile -t V_DISK < <(ckom_verdict_semua_disk)
+
+# Kesimpulan akhir dari status terburuk
+SEMUA=("$V_RAM" "$V_SUHU" "$V_BAT" "$V_CHG" "$V_CMOS" "$V_WIFI" "$V_NET" "${V_DISK[@]}")
+AKHIR="BAIK|Laptop layak pakai: tidak ada bagian yang bermasalah dari pemeriksaan ini."
+for v in "${SEMUA[@]}"; do
+  case "${v%%|*}" in
+    KURANG) AKHIR="KURANG|Laptop masih layak pakai, tapi ada bagian kurang bagus di atas; perhatikan sarannya." ;;
+  esac
+done
+for v in "${SEMUA[@]}"; do
+  case "${v%%|*}" in
+    BURUK) AKHIR="BURUK|Ada bagian bermasalah/rusak di atas. Tangani dulu sebelum laptop dipakai/dikembalikan." ;;
+  esac
+done
+
+ckom_kesimpulan "INFO|Perangkat: ${VENDOR} ${MODEL}" "$V_RAM" "$V_SUHU" "${V_DISK[@]}" "$V_BAT" "$V_CHG" "$V_CMOS" "$V_WIFI" "$V_NET" "$V_USB" "$AKHIR"
+
+CAP=$(date +%Y%m%d_%H%M%S)
+OUT="$HOME/Desktop/Cek_Semua_Kondisi_${CAP}.txt"
+OUT_HTML="$HOME/Desktop/Cek_Semua_Kondisi_${CAP}.html"
+SEMUA_V=("$V_RAM" "$V_SUHU" "${V_DISK[@]}" "$V_BAT" "$V_CHG" "$V_CMOS" "$V_WIFI" "$V_NET" "$V_USB" "$AKHIR")
+{
+  echo "CEK SEMUA KONDISI — BENGKEL C-KOM  $(date '+%F %T %Z')"
+  echo "Perangkat: ${VENDOR} ${MODEL}"
+  echo "CPU: ${CPU}"
+  echo
+  for v in "${SEMUA_V[@]}"; do
+    echo "- ${v#*|}"
+  done
+  echo
+  echo "(Tanpa nomor seri. Persen hanya dari ukuran nyata: baterai dan SMART.)"
+} | sed -e 's/\x1b\[[0-9;]*m//g' > "$OUT"
+# Laporan HTML berwarna (v8): dibuka di Firefox, kesimpulan hijau/kuning/merah
+esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+{
+  echo "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\">"
+  echo "<title>Cek Semua Kondisi — Bengkel C-Kom</title>"
+  echo "<style>body{background:#0b2b33;color:#e8f6f8;font-family:sans-serif;margin:2em;line-height:1.5}h1{color:#37e0d8}.BAIK{color:#4ade80}.KURANG{color:#facc15}.BURUK{color:#f87171}.INFO{color:#cbd5e1}li{margin:.4em 0}</style></head><body>"
+  echo "<h1>Cek Semua Kondisi — Bengkel C-Kom</h1>"
+  echo "<p>$(esc "$(date '+%F %T %Z')")<br>Perangkat: $(esc "${VENDOR} ${MODEL}")<br>CPU: $(esc "$CPU")</p><ul>"
+  for v in "${SEMUA_V[@]}"; do
+    echo "<li class=\"${v%%|*}\">$(esc "${v#*|}")</li>"
+  done
+  echo "</ul><p>(Tanpa nomor seri. Persen hanya dari ukuran nyata: baterai dan SMART.)</p></body></html>"
+} > "$OUT_HTML"
+echo "Laporan tersimpan: $OUT"
+echo "Laporan HTML berwarna: $OUT_HTML (buka di Firefox)"
+echo "Sesi live tidak persisten: salin ke disk/flashdisk lain sebelum shutdown."
+read -p "Enter untuk tutup..."

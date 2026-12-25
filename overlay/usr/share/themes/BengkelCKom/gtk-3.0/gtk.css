@@ -1,0 +1,27 @@
+/* Bengkel C-Kom Live - tema GTK3 gelap aksen cyan (sederhana) */
+@define-color bg_color #06222e;
+@define-color fg_color #f0f9ff;
+@define-color base_color #04202c;
+@define-color text_color #f0f9ff;
+@define-color selected_bg_color #0891b2;
+@define-color selected_fg_color #ffffff;
+@define-color accent #22d3ee;
+
+* { color: @fg_color; }
+window, dialog, popover, menu { background-color: @bg_color; color: @fg_color; }
+headerbar, .titlebar { background-color: #04202c; color: @fg_color; border-bottom: 1px solid @accent; }
+button { background-color: #083344; color: @fg_color; border: 1px solid #155e75; border-radius: 8px; padding: 5px 12px; }
+button:hover { background-color: #0e4a5f; border-color: @accent; }
+button.suggested-action { background-color: @selected_bg_color; color: @selected_fg_color; }
+entry, textview, treeview, list, row { background-color: @base_color; color: @text_color; }
+entry { border: 1px solid #155e75; border-radius: 8px; padding: 5px; }
+entry:focus { border-color: @accent; }
+*:selected, row:selected { background-color: @selected_bg_color; color: @selected_fg_color; }
+scrollbar slider { background-color: #155e75; border-radius: 6px; min-width: 8px; min-height: 8px; }
+scrollbar slider:hover { background-color: @accent; }
+notebook header { background-color: #04202c; }
+tab:checked { box-shadow: inset 0 -3px @accent; }
+.xfce4-panel { background-color: #03141c; color: @fg_color; }
+.xfce4-panel button { background-color: transparent; border: none; }
+.xfce4-panel button:hover, .xfce4-panel button:checked { background-color: #083344; }
+tooltip { background-color: #04202c; color: @fg_color; border: 1px solid @accent; }

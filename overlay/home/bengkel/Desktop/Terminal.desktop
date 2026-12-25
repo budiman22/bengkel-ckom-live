@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Buka terminal
+Exec=xfce4-terminal
+Icon=/usr/share/icons/bengkel-ckom/terminal.png
+Terminal=false
+Categories=System;

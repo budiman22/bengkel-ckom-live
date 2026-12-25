@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal Serial UART
+Comment=picocom ke USB-TTL, hati-hati level 3.3V
+Exec=xfce4-terminal -e "ckom-serial"
+Icon=/usr/share/icons/bengkel-ckom/terminal-serial-uart.png
+Terminal=false
+Categories=System;

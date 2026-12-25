@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Browser Firefox
+Exec=firefox
+Icon=/usr/share/icons/bengkel-ckom/browser.png
+Terminal=false
+Categories=System;

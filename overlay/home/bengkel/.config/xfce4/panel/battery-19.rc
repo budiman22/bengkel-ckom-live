@@ -1,0 +1,7 @@
+display_label=1
+display_icon=1
+display_power=1
+display_bar=0
+hide_when_full=0
+low_percentage=20
+critical_percentage=10

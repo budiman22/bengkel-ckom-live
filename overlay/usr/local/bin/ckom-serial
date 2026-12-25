@@ -1,0 +1,16 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== TERMINAL SERIAL / UART ==="
+echo "Colok USB-TTL dulu. Port yang terdeteksi:"
+ls -l /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo "(belum ada /dev/ttyUSB* atau /dev/ttyACM*)"
+echo
+echo "Perhatian level tegangan: mainboard TV/HP umumnya 3.3V, jangan pakai 5V."
+echo "Sambungan: GND-GND, TX alat ke RX board, RX alat ke TX board."
+echo
+read -p "Port (Enter = /dev/ttyUSB0): " p; p=${p:-/dev/ttyUSB0}
+read -p "Baud rate (Enter = 115200): " b; b=${b:-115200}
+echo "Membuka picocom $p $b — keluar dengan Ctrl-A lalu Ctrl-X."
+sudo picocom -b "$b" "$p"
+ckom_kesimpulan "INFO|Terminal serial ditutup. Ingat level mainboard TV/HP umumnya 3.3V, jangan 5V."
+read -p "Enter untuk tutup..."

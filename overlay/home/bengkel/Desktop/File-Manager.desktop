@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=File Manager
+Exec=thunar
+Icon=/usr/share/icons/bengkel-ckom/file-manager.png
+Terminal=false
+Categories=System;

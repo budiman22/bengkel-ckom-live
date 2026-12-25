@@ -1,0 +1,15 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== TES SPEAKER, MIC, KAMERA ==="
+echo "1) Tes speaker (bunyi kiri-kanan)  2) Rekam mic 3 detik lalu putar"
+echo "3) Tes kamera (guvcview)          0) Keluar"
+read -p "Pilih: " c
+case "$c" in
+ 1) speaker-test -t wav -c 2 -l 1;;
+ 2) arecord -d 3 -f cd /tmp/tes-mic.wav && aplay /tmp/tes-mic.wav;;
+ 3) guvcview;;
+ *) echo "Keluar.";;
+esac
+ckom_kesimpulan "INFO|Speaker/mic/kamera dinilai dari yang kamu dengar dan lihat sendiri; alat ini tidak bisa memvonisnya." "INFO|Ada bunyi kiri-kanan, rekaman terdengar, dan gambar kamera tampil = ketiganya bekerja."
+read -p "Enter untuk tutup..."

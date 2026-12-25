@@ -1,0 +1,78 @@
+ISO BENGKEL C-KOM LIVE v8 (versi publik)
+=========================
+
+MULAI
+1. Colok flashdisk, boot dari flashdisk (menu boot F12/Esc/F9/F2 tergantung laptop).
+2. Menu GRUB: GUI+SSH (utama), Cek RAM (Memtest86+) - matikan Secure Boot dulu,
+   mode teks, GUI aman nomodeset.
+   Memtest86+ tidak bertanda tangan Secure Boot; bila ditolak, matikan Secure
+   Boot sementara atau pakai mode BIOS/Legacy untuk cek RAM teliti.
+3. Desktop Xfce terbuka otomatis, user: bengkel, masuk tanpa password.
+   Bila diminta login manual, password cadangannya: bengkel
+4. SSH aktif tapi TANPA kunci bawaan; login password SSH dimatikan.
+   Untuk masuk dari komputer lain, tambahkan kunci publik SSH milikmu:
+   jalankan di Terminal:  ckom-tambah-kunci-ssh
+   lalu tempel kunci publikmu (satu baris, diawali ssh-ed25519/ssh-rsa).
+   Klik "Info SSH dan IP" untuk melihat alamat IP.
+5. Panel atas: indikator baterai (persen + status ngecas) dan ikon jaringan.
+   Widget STATUS SISTEM kanan atas menunjukkan SSH/IP/ONLINE.
+
+TOOL DI DESKTOP
+- Cek Semua Kondisi : satu klik periksa RAM cepat, suhu, disk SMART, baterai,
+  charger, baterai CMOS, WiFi/jaringan, USB. Tabel kesimpulan bahasa manusia
+  + laporan .txt bersih dan .html berwarna di Desktop (buka .html di Firefox).
+- Sambung WiFi      : aplikasi sendiri daftar WiFi sekitar + sinyal, klik
+  sambung + kata sandi, putuskan sambungan, status, info diagnostik.
+  Tidak tergantung ikon panel.
+- Cek Charger       : adaptor masuk/tidak, ngecas/penuh/berkurang, volt/ampere/
+  watt masuk, perkiraan kecepatan ngecas.
+- Cek Baterai CMOS  : RTC terdeteksi, jam RTC wajar/reset. Tegangan CR2032
+  jarang diekspos hardware, jadi vonis dari perilaku jam; kepastian ukur fisik.
+- Laporan Lengkap   : laporan teks bertanggal di Desktop + home, tawarkan
+  salin ke flashdisk/disk lain.
+- Info Hardware, Cek Disk/SMART, Baterai/Suhu, Cek RAM.
+- Tes Keyboard & Layar: klik halaman, tekan tombol satu-satu. Hijau = sudah
+  ditekan, oranye berkedip = sedang ditekan, angka = jumlah tekanan; angka
+  jalan terus tanpa disentuh = tombol nyangkut. Numpad di kanan seperti
+  laptop 15,6 inci; Fn ditandai tak terbaca browser. Tes layar warna penuh
+  untuk dead pixel.
+- Tes Speaker Mic Kamera, Terminal Serial UART (3.3V, jangan 5V),
+  Flash BIOS (HATI-HATI), Reset Password Windows (HATI-HATI),
+  GParted, File Manager, Firefox, Terminal.
+
+KESIMPULAN BAHASA MANUSIA
+Semua tool diakhiri kotak KESIMPULAN berwarna: hijau bagus, kuning kurang
+bagus, merah rusak/bermasalah. Persen hanya dari ukuran nyata: kesehatan
+baterai (kapasitas penuh vs desain; >=80 bagus, 60-79 kurang, <60 rusak),
+perkiraan sisa umur disk dari SMART, suhu (<70 normal, 70-85 hangat,
+>85 panas; bacaan sensor sampah di atas 120 derajat dibuang). RAM tidak
+punya persen kesehatan; vonisnya lulus/gagal uji. Yang tidak terdeteksi
+ditulis tidak terdeteksi, tidak dikarang. Laporan tanpa nomor seri disk.
+
+WALLPAPER
+Empat pilihan di pengaturan desktop: wallpaper Finn (bawaan), sirkuit,
+gelombang, motherboard.
+
+PERINGATAN
+- GParted/testdisk/ddrescue bisa mengubah/menghapus data. Periksa disk
+  tujuan dua kali.
+- Flash BIOS dan Reset Password MENGUBAH perangkat pelanggan: wajib izin
+  pemilik dan cadangan dulu (chip BIOS asli, file SAM+SYSTEM). Menulis BIOS
+  yang salah bisa membuat motherboard mati total.
+- Sesi live tidak persisten: salin laporan ke disk/flashdisk lain sebelum
+  shutdown.
+- User lokal autologin + sudo tanpa password: jangan tinggalkan laptop
+  pelanggan terboot dari flashdisk ini tanpa pengawasan di jaringan asing.
+- WiFi: firmware umum disertakan (MediaTek, Intel, Realtek, Atheros,
+  Broadcom); chip sangat baru/aneh mungkin tetap butuh kabel LAN.
+
+SEJARAH RINGKAS
+v2 boot hybrid dd/Ventoy/Rufus + Memtest + tool tambahan; v3 izin sistem
+diperbaiki; v4 tema/ikon Finn + tes keyboard berpenghitung; v5 Enter
+menutup terminal, ikon Papirus-Dark, ikon jaringan panel; v6 firmware WiFi
+lengkap, Cek WiFi, Cek Semua Kondisi, KESIMPULAN bahasa manusia; v7 kunci
+wpa_supplicant dibuang, layout keyboard, saring suhu sampah, indikator
+baterai panel, Cek Charger, Cek Baterai CMOS, tiga wallpaper; v8 skema
+GSettings diperbaiki (ikon jaringan/editor teks/pengaturan desktop hidup
+lagi), aplikasi Sambung WiFi, laporan HTML berwarna, BACA-DULU diperbarui.
+Laporan-ke-email (relay) BELUM ada, diuji di luar OS dulu.

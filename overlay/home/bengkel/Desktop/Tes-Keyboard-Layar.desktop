@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tes Keyboard & Layar
+Comment=Tekan tombol satu-satu; tes warna layar dead pixel
+Exec=firefox /usr/local/share/ckom/tes.html
+Icon=/usr/share/icons/bengkel-ckom/tes-keyboard-layar.png
+Terminal=false
+Categories=System;

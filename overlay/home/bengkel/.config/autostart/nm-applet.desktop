@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Ikon Jaringan
+Comment=Tampilkan ikon WiFi/kabel di panel, klik untuk lihat dan sambung jaringan
+Exec=nm-applet
+Terminal=false
+X-GNOME-Autostart-enabled=true

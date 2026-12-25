@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Tes Keyboard &amp; Layar — Bengkel C-Kom</title>
+<style>
+body{font-family:sans-serif;background:#222;color:#eee;margin:20px}
+h1{font-size:22px}
+#kbwrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.row{display:flex;gap:4px;margin:4px 0}
+.k{min-width:44px;padding:12px 4px;text-align:center;background:#444;border-radius:6px;font-size:13px;box-sizing:border-box}
+.k.wide{min-width:78px}.k.xwide{min-width:104px}.k.space{min-width:300px}.k.small{min-width:38px;font-size:12px}
+.k.done{background:#3d9e50;color:#fff}.k.down{background:#e8a33d;color:#000}
+.k.na{background:#333;color:#999;border:1px dashed #777;font-style:italic}
+.k .n{display:block;font-size:11px;min-height:13px;color:#ffd27a}.k.down .n{color:#000}.k.na .n{color:#888}
+#numpad{display:grid;grid-template-columns:repeat(4,52px);gap:4px;margin:4px 0}
+#numpad .k{min-width:0}
+#numpad .tall{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
+#numpad .wide2{grid-column:span 2}
+#last{font-size:18px;margin:12px 0;color:#ffd27a}
+button{font-size:16px;padding:10px 16px;margin:4px;cursor:pointer}
+#layar{position:fixed;inset:0;display:none;cursor:pointer;z-index:9}
+.legenda{color:#bbb;font-size:14px}
+</style></head><body>
+<h1>Tes Keyboard &amp; Layar — Bengkel C-Kom</h1>
+<p>Klik halaman ini lalu tekan tombol keyboard satu-satu. Hijau = sudah pernah ditekan, oranye = sedang ditekan. Angka di tombol = jumlah tekanan; angka jalan terus tanpa disentuh berarti tombol nyangkut/mencet terus.
+Tombol yang tidak berubah warna berarti tidak terbaca.</p>
+<p class="legenda">Susunan mengikuti laptop 15,6 inci: numpad di kanan. Tombol bergaris putus-putus miring (Fn) memang tidak sampai ke browser di kebanyakan laptop — itu normal, bukan tombol mati; jangan divonis rusak dari tes ini.</p>
+<div id="last">Tombol terakhir: —</div>
+<div id="kbwrap"><div id="kb"></div><div id="numpad"></div></div>
+<button onclick="reset()">Ulangi tes keyboard</button>
+<h2>Tes Layar (dead pixel / warna)</h2>
+<p>Klik warna, layar jadi penuh. Klik lagi untuk warna berikutnya, klik terakhir untuk kembali.</p>
+<button onclick="layar(0)">Mulai tes layar</button>
+<div id="layar" onclick="layarBerikut()"></div>
+<script>
+// Baris utama laptop 15,6" (tanpa numpad; numpad terpisah di kanan)
+const rows=[
+["Escape","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PrintScreen"],
+["Backquote","Digit1","Digit2","Digit3","Digit4","Digit5","Digit6","Digit7","Digit8","Digit9","Digit0","Minus","Equal","Backspace"],
+["Tab","KeyQ","KeyW","KeyE","KeyR","KeyT","KeyY","KeyU","KeyI","KeyO","KeyP","BracketLeft","BracketRight","Backslash"],
+["CapsLock","KeyA","KeyS","KeyD","KeyF","KeyG","KeyH","KeyJ","KeyK","KeyL","Semicolon","Quote","Enter"],
+["ShiftLeft","KeyZ","KeyX","KeyC","KeyV","KeyB","KeyN","KeyM","Comma","Period","Slash","ShiftRight","ArrowUp"],
+["ControlLeft","__Fn","MetaLeft","AltLeft","Space","AltRight","ContextMenu","ControlRight","ArrowLeft","ArrowDown","ArrowRight"],
+["Insert","Home","PageUp","Delete","End","PageDown","ScrollLock","Pause"]];
+// Numpad kanan: [kode, kelas tambahan]
+const numpad=[
+["NumLock",""],["NumpadDivide",""],["NumpadMultiply",""],["NumpadSubtract",""],
+["Numpad7",""],["Numpad8",""],["Numpad9",""],["NumpadAdd","tall"],
+["Numpad4",""],["Numpad5",""],["Numpad6",""],
+["Numpad1",""],["Numpad2",""],["Numpad3",""],["NumpadEnter","tall"],
+["Numpad0","wide2"],["NumpadDecimal",""]];
+const label={Backquote:"` ~",Minus:"- _",Equal:"= +",BracketLeft:"[ {",BracketRight:"] }",Backslash:"\\ |",
+Semicolon:"; :",Quote:"' \"",Comma:", <",Period:". >",Slash:"/ ?",Space:"SPASI",MetaLeft:"Win",
+ControlLeft:"Ctrl",ControlRight:"Ctrl",ShiftLeft:"Shift",ShiftRight:"Shift",AltLeft:"Alt",AltRight:"Alt",
+CapsLock:"Caps",Escape:"Esc",PrintScreen:"PrtSc",ScrollLock:"ScrLk",ContextMenu:"Menu",
+ArrowLeft:"◀",ArrowRight:"▶",ArrowUp:"▲",ArrowDown:"▼",__Fn:"Fn*",
+NumpadDivide:"Num /",NumpadMultiply:"Num *",NumpadSubtract:"Num -",NumpadAdd:"Num +",
+NumpadEnter:"Num Enter",NumpadDecimal:"Num .",NumLock:"NumLk"};
+const els={}, hitung={};
+function buatTombol(c,extra){
+  const s=document.createElement('span');
+  let cls='k'+(extra?' '+extra:'');
+  if(c==='__Fn')cls+=' na';
+  else if(c==='Space')cls+=' space';
+  else if(['Backspace','CapsLock','Enter','ShiftLeft','ShiftRight'].includes(c))cls+=' xwide';
+  else if(['Tab','Backslash','ControlLeft','ControlRight'].includes(c))cls+=' wide';
+  else if(c.startsWith('F')||['Escape','PrintScreen','Insert','Home','PageUp','Delete','End','PageDown','ScrollLock','Pause'].includes(c))cls+=' small';
+  s.className=cls;
+  s.innerHTML=(label[c]||c.replace('Key','').replace('Digit','').replace('Numpad','Num '))
+    +'<span class="n">'+(c==='__Fn'?'tak terbaca':'')+'</span>';
+  hitung[c]=0; els[c]=s; return s;
+}
+const kb=document.getElementById('kb');
+rows.forEach(r=>{const d=document.createElement('div');d.className='row';
+ r.forEach(c=>d.appendChild(buatTombol(c))); kb.appendChild(d);});
+const np=document.getElementById('numpad');
+numpad.forEach(([c,extra])=>np.appendChild(buatTombol(c,extra)));
+addEventListener('keydown',e=>{e.preventDefault();
+ hitung[e.code]=(hitung[e.code]||0)+1;
+ document.getElementById('last').textContent='Tombol terakhir: '+(e.key||'?')+'  (kode: '+e.code+', ditekan '+hitung[e.code]+'x)';
+ if(els[e.code]){els[e.code].classList.add('down');els[e.code].querySelector('.n').textContent=hitung[e.code]+'x';}});
+addEventListener('keyup',e=>{if(els[e.code]){els[e.code].classList.remove('down');els[e.code].classList.add('done');}});
+function reset(){Object.keys(els).forEach(c=>{els[c].classList.remove('done','down');
+ els[c].querySelector('.n').textContent=(c==='__Fn'?'tak terbaca':'');hitung[c]=0;});
+ document.getElementById('last').textContent='Tombol terakhir: —';}
+const warna=['#fff','#000','#f00','#0f0','#00f','#ff0','#0ff','#f0f','#808080'];let wi=0;
+function layar(i){wi=i;const l=document.getElementById('layar');l.style.display='block';l.style.background=warna[wi];}
+function layarBerikut(){wi++;if(wi>=warna.length){document.getElementById('layar').style.display='none';}else layar(wi);}
+</script></body></html>

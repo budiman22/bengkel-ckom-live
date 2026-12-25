@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cek RAM
+Comment=Info RAM dan uji cepat; cek teliti lewat menu boot Memtest86+
+Exec=xfce4-terminal -e "ckom-ram"
+Icon=/usr/share/icons/bengkel-ckom/uji-ram.png
+Terminal=false
+Categories=System;

@@ -1,0 +1,5 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear; echo "=== INFO HARDWARE C-KOM ==="; inxi -Fxxxz 2>/dev/null || lshw -short; echo
+ckom_kesimpulan "INFO|Ini daftar hardware apa adanya. Untuk vonis kondisi, pakai Cek Semua Kondisi." "$(ckom_verdict_suhu)" "$(ckom_verdict_baterai)"
+read -p "Enter untuk tutup..."

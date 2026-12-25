@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Buat Laporan Lengkap
+Exec=xfce4-terminal -e "ckom-laporan"
+Icon=/usr/share/icons/bengkel-ckom/laporan.png
+Terminal=false
+Categories=System;

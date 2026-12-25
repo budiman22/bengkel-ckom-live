@@ -1,0 +1,31 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=================================================="
+echo " FLASH BIOS (flashrom + CH341A) — PERINGATAN"
+echo "=================================================="
+echo "Menulis BIOS yang salah bisa membuat laptop/motherboard"
+echo "pelanggan mati total. WAJIB: izin pemilik, dan CADANGKAN"
+echo "isi chip asli dulu sebelum menulis apa pun."
+echo
+echo "Programmer yang terdeteksi:"
+lsusb | grep -i -E "1a86:5512|ch341" || echo "(CH341A belum terdeteksi di USB)"
+echo
+echo "1) Baca/cadangkan chip (aman)   2) Deteksi chip saja"
+echo "3) Tulis file ke chip (BERBAHAYA)   0) Keluar"
+read -p "Pilih: " c
+case "$c" in
+ 1) read -p "Nama file cadangan (Enter = ~/Desktop/backup-bios.bin): " f
+    f=${f:-$HOME/Desktop/backup-bios.bin}
+    sudo flashrom -p ch341a_spi -r "$f" && echo "Cadangan tersimpan: $f";;
+ 2) sudo flashrom -p ch341a_spi;;
+ 3) echo "Pastikan cadangan chip asli SUDAH tersimpan dan file ini cocok board-nya."
+    read -p "Ketik TULIS untuk lanjut: " k
+    if [ "$k" = TULIS ]; then
+      read -p "Path file BIOS yang akan ditulis: " f
+      sudo flashrom -p ch341a_spi -w "$f"
+    else echo "Dibatalkan."; fi;;
+ *) echo "Keluar.";;
+esac
+ckom_kesimpulan "KURANG|Flash BIOS: pastikan cadangan chip asli tersimpan dan terverifikasi sebelum menulis. Salah file = motherboard mati."
+read -p "Enter untuk tutup..."

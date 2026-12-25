@@ -1,0 +1,98 @@
+#!/bin/bash
+# Sambung WiFi Bengkel C-Kom (v8): aplikasi sendiri, tidak tergantung
+# ikon panel (nm-applet). Daftar WiFi + klik sambung + kata sandi +
+# putuskan + status, lewat zenity + nmcli. Diagnostik Cek WiFi tetap
+# bisa dibuka dari menu "Info diagnostik".
+. /usr/local/lib/ckom/ckom-lib.sh
+
+if [ -z "$DISPLAY" ] || ! command -v zenity >/dev/null; then
+  exec ckom-wifi
+fi
+
+judul="Sambung WiFi — Bengkel C-Kom"
+
+dev_wifi() {
+  nmcli -t -f DEVICE,TYPE device status 2>/dev/null \
+    | awk -F: '$2=="wifi"{print $1; exit}'
+}
+
+status_teks() {
+  local dev="$1" ssid ip sinyal
+  ssid=$(nmcli -t -f ACTIVE,SSID device wifi list ifname "$dev" 2>/dev/null \
+         | awk -F: '$1=="yes"{print $2; exit}')
+  if [ -n "$ssid" ]; then
+    ip=$(ip -brief address show "$dev" 2>/dev/null | awk '{print $3}')
+    sinyal=$(nmcli -t -f ACTIVE,SIGNAL device wifi list ifname "$dev" 2>/dev/null \
+             | awk -F: '$1=="yes"{print $2; exit}')
+    echo "Tersambung ke \"$ssid\" (sinyal ${sinyal}%, IP ${ip:-?}) lewat $dev."
+  else
+    echo "Belum tersambung. Kartu WiFi: $dev. Pilih jaringan di bawah lalu klik Sambung."
+  fi
+}
+
+DEV=$(dev_wifi)
+if [ -z "$DEV" ]; then
+  vonis=$(ckom_verdict_wifi); vonis="${vonis#*|}"
+  petunjuk=$(sudo dmesg 2>/dev/null | grep -iE "firmware.*(fail|load)|mt79|iwlwifi|ath1|brcm|rtl" | tail -3)
+  zenity --error --title="$judul" --width=520 \
+    --text="Kartu WiFi tidak muncul sebagai perangkat.\n\n$vonis\n\n${petunjuk:-(tidak ada catatan firmware di dmesg)}\n\nCoba: saklar WiFi laptop, mode pesawat (Fn), atau sambungkan kabel LAN."
+  exit 0
+fi
+
+while true; do
+  # Daftar jaringan: SSID|sinyal|keamanan|status
+  mapfile -t baris < <(nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY \
+    device wifi list ifname "$DEV" --rescan yes 2>/dev/null \
+    | awk -F: '$2!=""{st=($1=="*")?"TERSAMBUNG":""; print $2"|"$3"%|"$4"|"st}' \
+    | sort -t'|' -k2 -rn | awk -F'|' '!seen[$1]++')
+  args=()
+  for b in "${baris[@]}"; do
+    IFS='|' read -r ssid sinyal aman st <<<"$b"
+    args+=("$ssid" "$sinyal" "${aman:---}" "$st")
+  done
+  args+=("[Muat ulang daftar]" "" "" "")
+  args+=("[Putuskan sambungan]" "" "" "")
+  args+=("[Info diagnostik]" "" "" "")
+
+  pilihan=$(zenity --list --title="$judul" --width=620 --height=460 \
+    --text="$(status_teks "$DEV")" \
+    --column="Jaringan WiFi" --column="Sinyal" --column="Keamanan" --column="Status" \
+    --ok-label="Sambung / Pilih" --cancel-label="Tutup" \
+    "${args[@]}") || exit 0
+
+  case "$pilihan" in
+    "[Muat ulang daftar]") continue ;;
+    "[Putuskan sambungan]")
+      if nmcli device disconnect "$DEV" >/dev/null 2>&1; then
+        zenity --info --title="$judul" --text="Sambungan WiFi diputuskan."
+      else
+        zenity --error --title="$judul" --text="Tidak ada sambungan WiFi aktif untuk diputuskan."
+      fi
+      continue ;;
+    "[Info diagnostik]")
+      echo | ckom-wifi 2>/dev/null | sed -e 's/\x1b\[[0-9;]*m//g' \
+        | zenity --text-info --title="Diagnostik WiFi — Bengkel C-Kom" \
+            --width=760 --height=560 --ok-label="Kembali" --cancel-label="Tutup" \
+        || exit 0
+      continue ;;
+    "") continue ;;
+  esac
+
+  # Sambung ke SSID terpilih
+  aman=$(printf '%s\n' "${baris[@]}" | awk -F'|' -v s="$pilihan" '$1==s{print $3; exit}')
+  if [ -n "$aman" ] && [ "$aman" != "--" ]; then
+    sandi=$(zenity --password --title="$judul" \
+      --text="Kata sandi WiFi \"$pilihan\":") || continue
+    hasil=$(nmcli device wifi connect "$pilihan" password "$sandi" ifname "$DEV" 2>&1)
+  else
+    hasil=$(nmcli device wifi connect "$pilihan" ifname "$DEV" 2>&1)
+  fi
+  if nmcli -t -f DEVICE,STATE device status 2>/dev/null \
+       | awk -F: -v d="$DEV" '$1==d && $2=="connected"{ok=1} END{exit !ok}'; then
+    zenity --info --title="$judul" --width=480 \
+      --text="Berhasil. $(status_teks "$DEV")"
+  else
+    zenity --error --title="$judul" --width=560 \
+      --text="Gagal menyambung ke \"$pilihan\".\n\n$hasil\n\nPeriksa kata sandi dan jarak ke router, lalu coba lagi."
+  fi
+done

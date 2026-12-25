@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cek Semua Kondisi
+Comment=Satu klik: periksa semua, kesimpulan bahasa manusia
+Exec=xfce4-terminal -e "ckom-cek-semua"
+Icon=/usr/share/icons/bengkel-ckom/laporan.png
+Terminal=false
+Categories=System;

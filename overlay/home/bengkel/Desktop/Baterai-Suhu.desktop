@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Baterai dan Suhu
+Exec=xfce4-terminal -e "ckom-baterai"
+Icon=/usr/share/icons/bengkel-ckom/baterai-suhu.png
+Terminal=false
+Categories=System;

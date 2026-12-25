@@ -1,0 +1,5 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear; echo "=== BATERAI ==="; upower -i $(upower -e | grep BAT | head -1) 2>/dev/null || echo "Baterai tidak terdeteksi"; echo; echo "=== SUHU ==="; sensors; echo
+ckom_kesimpulan "$(ckom_verdict_baterai)" "$(ckom_verdict_suhu)"
+read -p "Enter untuk tutup..."

@@ -1,0 +1,25 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== CEK BATERAI CMOS ==="
+echo
+echo "Jam sistem : $(date '+%F %T %Z')"
+ada=0
+for r in /sys/class/rtc/rtc*; do
+  [ -d "$r" ] || continue
+  ada=1
+  echo "RTC        : $(basename "$r") — $(cat "$r/name" 2>/dev/null)"
+  ep=$(cat "$r/since_epoch" 2>/dev/null)
+  case "$ep" in ''|*[!0-9]*) echo "Jam RTC    : tidak terbaca" ;;
+    *) echo "Jam RTC    : $(date -d "@$ep" '+%F %T %Z' 2>/dev/null) (epoch $ep)" ;; esac
+  [ -r "$r/date" ] && echo "Tanggal RTC: $(cat "$r/date" 2>/dev/null) $(cat "$r/time" 2>/dev/null)"
+done
+[ "$ada" = 0 ] && echo "RTC tidak terdeteksi (/sys/class/rtc kosong, /dev/rtc0 tidak ada)."
+command -v hwclock >/dev/null 2>&1 && echo "hwclock    : $(sudo hwclock --get 2>/dev/null || echo 'tidak terbaca')"
+echo
+echo "Catatan jujur: tegangan baterai CMOS hampir tidak pernah diekspos"
+echo "hardware ke software, jadi tidak ada angka volt yang bisa ditampilkan."
+echo "Vonis di bawah dari perilaku jam RTC. Kepastian hanya dari ukur fisik"
+echo "baterai CR2032 (normal sekitar 3 V, di bawah 2,7 V anggap lemah)."
+ckom_kesimpulan "$(ckom_verdict_cmos)"
+read -p "Enter untuk tutup..."

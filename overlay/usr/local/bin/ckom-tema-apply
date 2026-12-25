@@ -1,0 +1,40 @@
+#!/bin/sh
+# Terapkan tema Bengkel C-Kom (Finn) + widget Conky. Gagal apa pun tidak
+# boleh menggagalkan sesi desktop: semua langkah || true, keluar 0.
+WALL=/usr/share/backgrounds/bengkel-ckom-live-1920x1080.png
+sleep 2
+if command -v xfconf-query >/dev/null 2>&1; then
+  xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s BengkelCKom 2>/dev/null || true
+  xfconf-query -c xsettings -p /Net/IconThemeName -n -t string -s Papirus-Dark 2>/dev/null || true
+  xfconf-query -c xsettings -p /Gtk/FontName -n -t string -s "DejaVu Sans 11" 2>/dev/null || true
+  xfconf-query -c xfwm4 -p /general/theme -n -t string -s Default 2>/dev/null || true
+  xfconf-query -c xfwm4 -p /general/title_font -n -t string -s "DejaVu Sans Bold 11" 2>/dev/null || true
+  xfconf-query -c xfce4-panel -p /panels/panel-1/size -n -t int -s 52 2>/dev/null || true
+  xfconf-query -c xfce4-panel -p /panels/panel-1/background-style -n -t int -s 1 2>/dev/null || true
+  xfconf-query -c xfce4-panel -p /panels/panel-1/icon-size -n -t int -s 28 2>/dev/null || true
+  # Nama monitor sebenarnya (eDP-1, Virtual-1, HDMI-1, ...) dari xrandr
+  if command -v xrandr >/dev/null 2>&1; then
+    for mon in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
+      for ws in 0 1 2 3; do
+        xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$mon/workspace$ws/last-image" -n -t string -s "$WALL" 2>/dev/null || true
+        xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$mon/workspace$ws/image-style" -n -t int -s 5 2>/dev/null || true
+        xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$mon/workspace$ws/image-show" -n -t bool -s true 2>/dev/null || true
+      done
+    done
+  fi
+  props=$(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep 'last-image$' || true)
+  if [ -n "$props" ]; then
+    for prop in $props; do xfconf-query -c xfce4-desktop -p "$prop" -s "$WALL" 2>/dev/null || true; done
+  else
+    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image -n -t string -s "$WALL" 2>/dev/null || true
+    xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/image-style -n -t int -s 5 2>/dev/null || true
+  fi
+  for prop in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep 'image-style$' || true); do
+    xfconf-query -c xfce4-desktop -p "$prop" -s 5 2>/dev/null || true
+  done
+  xfdesktop --reload >/dev/null 2>&1 || true
+fi
+if command -v conky >/dev/null 2>&1 && ! pgrep -x conky >/dev/null 2>&1; then
+  nohup conky -c /usr/local/share/ckom/conky.conf >/dev/null 2>&1 &
+fi
+exit 0

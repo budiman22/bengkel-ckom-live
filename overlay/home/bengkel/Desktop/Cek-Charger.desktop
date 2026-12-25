@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cek Charger
+Comment=Adaptor masuk, status ngecas, daya dan kecepatan cas
+Exec=xfce4-terminal -e "ckom-charger"
+Icon=/usr/share/icons/bengkel-ckom/cek-charger.png
+Terminal=false
+Categories=System;

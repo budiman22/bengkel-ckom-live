@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Tema Bengkel C-Kom
+Comment=Terapkan tema Finn dan widget status sistem
+Exec=/usr/local/bin/ckom-tema-apply
+Terminal=false
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,26 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+OUT="$HOME/Desktop/Laporan_Bengkel_$(date +%Y%m%d_%H%M%S).txt"
+{
+echo "LAPORAN BENGKEL C-KOM  $(date '+%F %T %Z')"
+echo "Hostname: $(hostname)"; ip -brief address; echo
+echo "=== SISTEM ==="; uname -a; lsb_release -a 2>/dev/null; uptime; echo
+echo "=== CPU ==="; lscpu; echo
+echo "=== RAM ==="; free -h; sudo dmidecode -t memory 2>/dev/null | grep -E 'Size:|Type:|Speed:|Manufacturer:|Part Number:'; echo
+echo "=== BIOS/BOARD ==="; sudo dmidecode -t bios -t system -t baseboard 2>/dev/null; echo
+echo "=== DISK & PARTISI ==="; lsblk -o NAME,MODEL,SIZE,TYPE,FSTYPE,MOUNTPOINTS; echo; df -hT; echo
+for d in $(lsblk -dno NAME,TYPE | awk '$2=="disk"{print $1}'); do echo "--- SMART /dev/$d ---"; sudo smartctl -H -A /dev/$d 2>&1 | head -80; echo; done
+echo "=== BATERAI ==="; upower -i $(upower -e | grep BAT | head -1) 2>/dev/null || cat /sys/class/power_supply/BAT*/uevent 2>/dev/null; echo
+echo "=== SUHU ==="; sensors 2>/dev/null; echo
+echo "=== PCI ==="; lspci; echo; echo "=== USB ==="; lsusb; echo
+echo "=== JARINGAN ==="; nmcli device status 2>/dev/null; ip route
+} | sed -e 's/\x1b\[[0-9;]*m//g' | tee "$OUT"
+cp "$OUT" "$HOME/" 2>/dev/null
+echo; echo "Tersimpan: $OUT (dan salinan di $HOME/)"
+echo "Flashdisk/disk lain yang terpasang:"
+lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS | grep -v -E "squashfs|/run/live" || true
+read -p "Salin laporan ke folder tujuan? Ketik path folder (Enter = tidak): " tujuan
+if [ -n "$tujuan" ] && [ -d "$tujuan" ]; then cp -v "$OUT" "$tujuan/"; fi
+mapfile -t V < <(ckom_verdict_semua_disk)
+ckom_kesimpulan "$(ckom_verdict_baterai)" "$(ckom_verdict_suhu)" "${V[@]}" "$(ckom_verdict_wifi)" "INFO|Laporan lengkap tersimpan di Desktop (tanpa nomor seri). Untuk ringkasan satu klik, pakai Cek Semua Kondisi."
+read -p "Enter untuk tutup..."

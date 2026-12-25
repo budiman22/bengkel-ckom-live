@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Info Hardware
+Exec=xfce4-terminal -e "ckom-info"
+Icon=/usr/share/icons/bengkel-ckom/cek-hardware.png
+Terminal=false
+Categories=System;

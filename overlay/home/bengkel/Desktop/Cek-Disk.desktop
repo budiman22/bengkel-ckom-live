@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Cek Disk dan SMART
+Exec=xfce4-terminal -e "ckom-disk"
+Icon=/usr/share/icons/bengkel-ckom/kesehatan-disk.png
+Terminal=false
+Categories=System;

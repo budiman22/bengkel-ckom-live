@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Partisi GParted
+Exec=sudo gparted
+Icon=/usr/share/icons/bengkel-ckom/partisi.png
+Terminal=false
+Categories=System;

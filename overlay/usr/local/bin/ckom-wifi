@@ -1,0 +1,29 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear
+echo "=== CEK WIFI ==="
+echo
+echo "Kartu WiFi (PCI):"
+lspci 2>/dev/null | grep -iE "network controller|wireless" || echo "(tidak ada kartu WiFi PCI terdeteksi)"
+echo
+echo "Perangkat jaringan (NetworkManager):"
+nmcli device status 2>/dev/null || echo "(nmcli tidak tersedia)"
+echo
+echo "Saklar radio (rfkill):"
+/usr/sbin/rfkill list 2>/dev/null || echo "(rfkill tidak tersedia)"
+echo
+DEV=$(nmcli -t -f DEVICE,TYPE device status 2>/dev/null | awk -F: '$2=="wifi"{print $1; exit}')
+if [ -n "$DEV" ]; then
+  echo "Jaringan WiFi di sekitar ($DEV):"
+  nmcli device wifi list ifname "$DEV" 2>/dev/null | head -20
+  echo
+  echo "Sambungan aktif:"
+  nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null
+else
+  echo "Perangkat WiFi belum muncul. Petunjuk firmware/driver terakhir:"
+  sudo dmesg 2>/dev/null | grep -iE "firmware.*(fail|load)|mt79|iwlwifi|ath1|brcm|rtl" | tail -5
+  [ -z "$(sudo dmesg 2>/dev/null | grep -iE 'firmware' | tail -1)" ] && echo "(tidak ada catatan firmware di dmesg)"
+fi
+ckom_kesimpulan "$(ckom_verdict_wifi)" "$(ckom_verdict_jaringan)"
+echo "Menyambung WiFi: buka aplikasi Sambung WiFi di desktop."
+read -p "Enter untuk tutup..."

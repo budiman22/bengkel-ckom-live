@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sambung WiFi
+Comment=Daftar WiFi sekitar, klik sambung, putuskan, status dan diagnostik
+Exec=ckom-sambung-wifi
+Icon=/usr/share/icons/bengkel-ckom/sambung-wifi.png
+Terminal=false
+Categories=System;Network;

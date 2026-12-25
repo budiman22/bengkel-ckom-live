@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Flash BIOS (HATI-HATI)
+Comment=flashrom CH341A: cadangkan chip asli dulu, izin pemilik
+Exec=xfce4-terminal -e "ckom-flashbios"
+Icon=/usr/share/icons/bengkel-ckom/flash-bios.png
+Terminal=false
+Categories=System;

@@ -1,0 +1,4 @@
+# Editor teks harus terbaca di tema gelap Bengkel C-Kom (v7):
+# skema gelap oblivion = latar gelap, teks terang. Bukan putih-di-atas-putih.
+[org.xfce.mousepad.preferences.view]
+color-scheme='oblivion'

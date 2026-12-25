@@ -1,0 +1,6 @@
+#!/bin/bash
+. /usr/local/lib/ckom/ckom-lib.sh
+clear; echo "SSH siap. Masuk hanya dengan kunci SSH milikmu sendiri, tanpa password."; echo; hostname; ip -brief address; echo; systemctl --no-pager status ssh | head -12; echo
+if systemctl is-active --quiet ssh; then V="BAIK|SSH: aktif. Tambahkan kunci publikmu dulu (lihat BACA-DULU.txt) agar bisa masuk dari komputer lain."; else V="BURUK|SSH: tidak aktif."; fi
+ckom_kesimpulan "$V" "$(ckom_verdict_jaringan)"
+read -p "Enter untuk tutup..."

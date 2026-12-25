@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cek Baterai CMOS
+Comment=RTC terdeteksi, jam wajar atau reset, tanda baterai CMOS lemah
+Exec=xfce4-terminal -e "ckom-cmos"
+Icon=/usr/share/icons/bengkel-ckom/cek-cmos.png
+Terminal=false
+Categories=System;
